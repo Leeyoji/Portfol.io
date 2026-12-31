@@ -1,26 +1,383 @@
 @import "tailwindcss";
 
+/*
+ * portfol.io design tokens: a hand-configured window manager.
+ * Flat, opaque surfaces on a mid-tone desk. No blur, shadows, glows or gradients.
+ * Depth comes from three surface tones and a border; selection is inverse video.
+ * data-theme / data-accent on <html> switch the scheme (see page.tsx).
+ *
+ * The class names (.acrylic, .mica-*, .fluent-*) are left over from an earlier
+ * build so components didn't need rewiring. They are plain flat surfaces now.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --accent-d: #d9a566;
+  --accent-l: #a85408;
+  --iris-d: var(--accent-d);
+  /* The iris on the light desk: brighter than the accent, which has to stay readable as text. */
+  --iris-l: #e08a2e;
+
+  /* desk > window > raised, plus one line color */
+  --desk: #2b3033;
+  --eye-ink: #4d565a;
+  --eye-void: #080a0a;
+  --picture-ink: #3d4549;
+  --bar: #2b3033;
+  --mica: #1e2224;
+  --mica-alt: #191c1e;
+  --mica-active: #1e2224;
+  --mica-inactive: #1e2224;
+  --card: transparent;
+  --card-solid: #1e2224;
+  --card-stroke: #363d41;
+  --divider: #32393c;
+  --window-stroke: #434b50;
+  --layer: transparent;
+
+  --subtle-hover: #2b3134;
+  --subtle-press: #262b2e;
+  --control: #262b2e;
+  --control-hover: #2f3639;
+  --control-press: #23282a;
+  --control-stroke: #3d4549;
+  --control-strong: #6b767a;
+  --input-focus: #191c1e;
+
+  --fg: #dde0d8;
+  --fg-2: #abb3ad;
+  --fg-3: #8a948f;
+  --fg-disabled: #586165;
+
+  --acrylic: #1e2224;
+  --acrylic-footer: transparent;
+  --taskbar: #2b3033;
+
+  --critical: #e08a84;
+  --success: #a3b878;
+  --caution: #d9a566;
+  /* Close-button hover: the one place a solid red reads on both themes. */
+  --close: #b8433e;
+
+  --accent: var(--accent-d);
+  --on-accent: #1a1d1f;
+  --accent-text: var(--accent-d);
+
+  color-scheme: dark;
 }
+
+:root[data-theme="light"] {
+  /* Black ink on a near-white page: the contrast comes from the drawing, not from grey surfaces. */
+  --desk: #f3f4f2;
+  --eye-ink: #23292b;
+  --eye-void: #15191a;
+  --picture-ink: #d3d7d3;
+  --bar: #f3f4f2;
+  --mica: #fcfcfb;
+  --mica-alt: #eceeeb;
+  --mica-active: #fcfcfb;
+  --mica-inactive: #fcfcfb;
+  --card-solid: #fcfcfb;
+  --card-stroke: #dfe2de;
+  --divider: #dfe2de;
+  --window-stroke: #b9beba;
+
+  --subtle-hover: #eceeeb;
+  --subtle-press: #e3e6e2;
+  --control: #f3f4f2;
+  --control-hover: #eaece9;
+  --control-press: #e1e4e0;
+  --control-stroke: #dcdddc;
+  --control-strong: #828a86;
+  --input-focus: #ffffff;
+
+  --fg: #1a1f21;
+  --fg-2: #535b5d;
+  --fg-3: #687072;
+  --fg-disabled: #a5aba8;
+
+  --acrylic: #fcfcfb;
+  --taskbar: #f3f4f2;
+
+  --critical: #a8322c;
+  --success: #4a6a1c;
+  --caution: #9a4f06;
+
+  --accent: var(--accent-l);
+  --on-accent: #ffffff;
+  --accent-text: var(--accent-l);
+
+  color-scheme: light;
+}
+
+/* Accents: muted terminal colors for dark, deep shades for light. */
+:root[data-accent="red"]    { --accent-d: #f0605a; --accent-l: #b3201c; --iris-l: #e0201b; --iris-d: #e6231e; }
+:root[data-accent="orange"] { --accent-d: #d9a566; --accent-l: #a85408; --iris-l: #e08a2e; }
+:root[data-accent="pink"]   { --accent-d: #d98c86; --accent-l: #b03a34; --iris-l: #dc6a62; }
+:root[data-accent="green"]  { --accent-d: #a3b878; --accent-l: #4f7019; --iris-l: #86a83c; }
+:root[data-accent="teal"]   { --accent-d: #7fb3a6; --accent-l: #17705f; --iris-l: #33a08a; }
+:root[data-accent="blue"]   { --accent-d: #86a8c4; --accent-l: #22638f; --iris-l: #4590c6; }
+:root[data-accent="violet"] { --accent-d: #b09cc8; --accent-l: #6f4a9c; --iris-l: #9a78c8; }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-desk: var(--desk);
+  --color-bar: var(--bar);
+  --color-mica: var(--mica);
+  --color-mica-alt: var(--mica-alt);
+  --color-card: var(--card);
+  --color-card-solid: var(--card-solid);
+  --color-card-stroke: var(--card-stroke);
+  --color-divider: var(--divider);
+  --color-window-stroke: var(--window-stroke);
+  --color-layer: var(--layer);
+  --color-subtle-hover: var(--subtle-hover);
+  --color-subtle-press: var(--subtle-press);
+  --color-control: var(--control);
+  --color-control-hover: var(--control-hover);
+  --color-control-press: var(--control-press);
+  --color-control-stroke: var(--control-stroke);
+  --color-control-strong: var(--control-strong);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-fg-disabled: var(--fg-disabled);
+  --color-acrylic: var(--acrylic);
+  --color-taskbar: var(--taskbar);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-text: var(--accent-text);
+  --color-critical: var(--critical);
+  --color-success: var(--success);
+  --color-caution: var(--caution);
+  --color-close: var(--close);
+
+  /* Mono for the shell (bar, titles, menus, headings), Text for reading. */
+  --font-sans: var(--font-red-hat-text), system-ui, sans-serif;
+  --font-display: var(--font-red-hat-mono), ui-monospace, Consolas, monospace;
+  --font-mono: var(--font-red-hat-mono), ui-monospace, Consolas, monospace;
+
+  /* Square windows, barely softened controls. */
+  --radius: 2px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--desk);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+svg.lucide {
+  stroke-width: 1.5;
+}
+
+/* In the base layer so utilities like outline-none can still override it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* No double-tap-zoom delay on controls. */
+  button,
+  a,
+  select,
+  summary,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"] {
+    touch-action: manipulation;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Taps get their feedback from :active styles, not the browser's grey flash. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Stop the page rubber-banding on mouse and trackpad; touch keeps its defaults. */
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
+/* ---------- Surfaces ---------- */
+.acrylic {
+  background: var(--acrylic);
+  border: 1px solid var(--window-stroke);
+}
+.taskbar-material {
+  background: var(--taskbar);
+  border-top: 1px solid var(--divider);
+}
+.mica-active {
+  background: var(--mica-active);
+}
+.mica-inactive {
+  background: var(--mica-inactive);
+}
+
+/* Accent swatches in Settings, in the shade the current theme would use. */
+[data-swatch="red"] { background: light-dark(#b3201c, #f0605a); }
+[data-swatch="orange"] { background: light-dark(#a85408, #d9a566); }
+[data-swatch="pink"] { background: light-dark(#b03a34, #d98c86); }
+[data-swatch="green"] { background: light-dark(#4f7019, #a3b878); }
+[data-swatch="teal"] { background: light-dark(#17705f, #7fb3a6); }
+[data-swatch="blue"] { background: light-dark(#22638f, #86a8c4); }
+[data-swatch="violet"] { background: light-dark(#6f4a9c, #b09cc8); }
+
+/* ---------- Controls ---------- */
+.fluent-control {
+  background: var(--control);
+  border: 1px solid var(--control-stroke);
+}
+.fluent-control:hover {
+  background: var(--control-hover);
+}
+.fluent-control:active {
+  background: var(--control-press);
+}
+
+.fluent-accent {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid var(--accent);
+}
+.fluent-accent:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--fg));
+}
+.fluent-accent:active {
+  background: color-mix(in srgb, var(--accent) 88%, var(--desk));
+}
+
+.fluent-textbox {
+  background: var(--control);
+  border: 1px solid var(--control-stroke);
+}
+.fluent-textbox:focus-within {
+  background: var(--input-focus);
+  border-color: var(--accent);
+}
+.fluent-textbox input,
+.fluent-textbox textarea {
+  outline: none;
+}
+
+/* Slider: fill is driven by the --val custom property (0-100). The hard-stop
+   gradient is only how a range track gets two flat colors. */
+.fluent-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+.fluent-slider::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, var(--accent) calc(var(--val) * 1%), var(--control-strong) calc(var(--val) * 1%));
+}
+.fluent-slider::-moz-range-track {
+  height: 2px;
+  background: linear-gradient(to right, var(--accent) calc(var(--val) * 1%), var(--control-strong) calc(var(--val) * 1%));
+}
+.fluent-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 8px;
+  height: 16px;
+  margin-top: -7px;
+  background: var(--fg);
+  border: none;
+}
+.fluent-slider::-moz-range-thumb {
+  width: 8px;
+  height: 16px;
+  border-radius: 0;
+  background: var(--fg);
+  border: none;
+}
+
+/* Thin overlay-style scrollbars */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--control-strong) transparent;
+}
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--control-strong);
+}
+
+/* ---------- Motion ---------- */
+
+/* Theme, accent and wallpaper changes cross-fade the whole screen */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Print only the resume page */
+/* Printing the resume. Its window is moved with a transform and clips what's inside, so every box around the paper is flattened and the rest removed. */
+@media print {
+  @page {
+    margin: 0;
+  }
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  body:has(.resume-paper) *:not(:has(.resume-paper), .resume-paper, .resume-paper *) {
+    display: none !important;
+  }
+  body *:has(.resume-paper) {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    opacity: 1 !important;
+    background: none !important;
+    contain: none !important;
+    container-type: normal !important;
+  }
+  .resume-paper {
+    width: 100% !important;
+    min-height: 0 !important;
+    zoom: 1 !important;
+  }
 }
